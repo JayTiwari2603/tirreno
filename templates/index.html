@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Tirreno — Web Security Tool</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,400&family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream:    #FAF7F2;
+  --cream2:   #F3EFE8;
+  --cream3:   #EDE8DF;
+  --paper:    #FFFFFF;
+  --ink:      #1C1917;
+  --ink2:     #44403C;
+  --ink3:     #78716C;
+  --ink4:     #A8A29E;
+  --border:   #E7E2D9;
+  --border2:  #D6D0C6;
+  --rust:     #C2410C;
+  --rust-lt:  #FFF0E8;
+  --rust-md:  #FED7C2;
+  --sage:     #15803D;
+  --sage-lt:  #ECFDF5;
+  --sage-md:  #BBF7D0;
+  --amber:    #B45309;
+  --amber-lt: #FFFBEB;
+  --amber-md: #FDE68A;
+  --sky:      #0369A1;
+  --sky-lt:   #EFF6FF;
+  --sky-md:   #BFDBFE;
+  --plum:     #7C3AED;
+  --plum-lt:  #F5F3FF;
+  --teal:     #0F766E;
+  --teal-lt:  #F0FDFA;
+  --sw:       260px;
+  --r:        12px;
+  --font:     'DM Sans', system-ui, sans-serif;
+  --serif:    'Fraunces', Georgia, serif;
+  --mono:     'DM Mono', 'Fira Code', monospace;
+  --shadow:   0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+  --shadow-md:0 4px 16px rgba(0,0,0,.08), 0 2px 6px rgba(0,0,0,.05);
+}
+
+*,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; font-family: var(--font); background: var(--cream); color: var(--ink); font-size: 14px; line-height: 1.6; overflow-x: hidden; }
+a { color: inherit; text-decoration: none; }
+input, button, select, textarea { font-family: inherit; outline: none; }
+ul { list-style: none; }
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--cream2); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+/* ── Layout ── */
+.layout { display: flex; height: 100vh; overflow: hidden; }
+.sidebar { width: var(--sw); background: var(--paper); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; overflow-y: auto; }
+.main { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+.topbar { height: 56px; background: var(--paper); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 22px; gap: 12px; flex-shrink: 0; }
+.content { flex: 1; padding: 24px; max-width: 1400px; width: 100%; }
+
+/* ── Sidebar ── */
+.sb-logo { padding: 20px 18px 16px; border-bottom: 1px solid var(--border); }
+.sb-logo-mark { display: flex; align-items: center; gap: 11px; }
+.sb-icon { width: 38px; height: 38px; background: var(--ink); border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.sb-icon svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; }
+.sb-title { font-family: var(--serif); font-size: 17px; font-weight: 700; color: var(--ink); letter-spacing: -.3px; }
+.sb-sub { font-size: 11px; color: var(--ink4); margin-top: 1px; letter-spacing: .2px; }
+.nav-sec { padding: 18px 18px 6px; font-size: 10px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: var(--ink4); }
+.nav-item { display: flex; align-items: center; gap: 9px; padding: 8px 12px; border-radius: 8px; cursor: pointer; color: var(--ink3); transition: all .13s; margin: 1px 8px; font-size: 13px; font-weight: 500; }
+.nav-item:hover { background: var(--cream2); color: var(--ink); }
+.nav-item.active { background: var(--ink); color: #fff; }
+.nav-item .ni { font-size: 15px; width: 20px; text-align: center; flex-shrink: 0; }
+.badge-new { background: var(--rust); color: #fff; font-size: 8px; padding: 2px 5px; border-radius: 4px; margin-left: auto; font-weight: 600; letter-spacing: .3px; }
+.sb-footer { margin-top: auto; padding: 14px 18px; border-top: 1px solid var(--border); font-size: 11px; color: var(--ink4); line-height: 1.5; }
+
+/* ── Topbar ── */
+.tb-title { font-size: 13px; font-weight: 600; color: var(--ink2); }
+.tb-sep { width: 1px; height: 18px; background: var(--border); }
+.tb-meta { font-size: 12px; color: var(--ink4); font-family: var(--mono); }
+.tb-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.pill { background: var(--cream2); border: 1px solid var(--border); padding: 3px 10px; border-radius: 20px; font-size: 11px; color: var(--ink3); font-family: var(--mono); }
+.dot-green { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #22C55E; margin-right: 5px; box-shadow: 0 0 6px rgba(34,197,94,.4); }
+.hamburger { display: none; flex-direction: column; gap: 4px; cursor: pointer; padding: 6px; }
+.hamburger span { display: block; width: 18px; height: 2px; background: var(--ink3); border-radius: 1px; transition: .2s; }
+
+/* ── Buttons ── */
+.btn { display: inline-flex; align-items: center; gap: 6px; border: none; border-radius: 8px; padding: 9px 18px; cursor: pointer; font-size: 13px; font-weight: 600; transition: all .13s; letter-spacing: .1px; }
+.btn-primary { background: var(--ink); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: #2D2926; box-shadow: var(--shadow-md); }
+.btn-primary:disabled { opacity: .4; cursor: not-allowed; }
+.btn-ghost { background: var(--paper); border: 1px solid var(--border); color: var(--ink2); }
+.btn-ghost:hover { border-color: var(--ink); color: var(--ink); }
+.btn-danger { background: var(--rust-lt); border: 1px solid var(--rust-md); color: var(--rust); }
+.btn-danger:hover { background: var(--rust-md); }
+
+/* ── Hero / Search ── */
+.hero { background: var(--paper); border: 1px solid var(--border); border-radius: var(--r); padding: 28px; margin-bottom: 20px; box-shadow: var(--shadow); position: relative; overflow: hidden; }
+.hero-deco { position: absolute; top: 0; right: 0; width: 300px; height: 100%; background: linear-gradient(135deg, transparent 40%, var(--cream) 100%); pointer-events: none; }
+.hero-head { margin-bottom: 18px; }
+.hero-title { font-family: var(--serif); font-size: 26px; font-weight: 700; color: var(--ink); letter-spacing: -.5px; line-height: 1.2; }
+.hero-title em { font-style: italic; color: var(--rust); }
+.hero-sub { font-size: 13px; color: var(--ink3); margin-top: 5px; }
+.search-row { display: flex; gap: 8px; align-items: stretch; }
+.input-wrap { flex: 1; position: relative; }
+.input-wrap .pfx { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--ink4); font-size: 15px; pointer-events: none; }
+#domainInput { width: 100%; background: var(--cream); border: 1.5px solid var(--border2); border-radius: 9px; padding: 11px 13px 11px 38px; color: var(--ink); font-size: 14px; font-family: var(--mono); transition: all .18s; }
+#domainInput:focus { border-color: var(--ink); background: var(--paper); box-shadow: 0 0 0 3px rgba(28,25,23,.08); }
+#domainInput::placeholder { color: var(--ink4); }
+.quick-row { margin-top: 12px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.ql { font-size: 11px; color: var(--ink4); }
+.qchip { background: var(--cream2); border: 1px solid var(--border); border-radius: 20px; padding: 3px 11px; font-size: 11px; color: var(--ink3); cursor: pointer; transition: all .13s; font-family: var(--mono); }
+.qchip:hover { border-color: var(--ink); color: var(--ink); background: var(--paper); }
+
+/* ── Progress ── */
+.scan-prog { display: none; margin-top: 16px; }
+.prog-track { background: var(--cream2); border-radius: 4px; height: 4px; overflow: hidden; }
+.prog-fill { height: 100%; background: linear-gradient(90deg, var(--rust), var(--amber)); border-radius: 4px; width: 0%; transition: width .4s ease; }
+.steps { display: flex; gap: 5px; margin-top: 10px; flex-wrap: wrap; }
+.step { display: flex; align-items: center; gap: 4px; font-size: 10px; padding: 3px 9px; border-radius: 20px; background: var(--cream2); border: 1px solid var(--border); color: var(--ink4); transition: all .3s; font-family: var(--mono); }
+.step.active { border-color: var(--amber); color: var(--amber); background: var(--amber-lt); }
+.step.done { border-color: var(--sage); color: var(--sage); background: var(--sage-lt); }
+.step .sd { width: 4px; height: 4px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+
+/* ── Results Header ── */
+#results { display: none; }
+.res-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; flex-wrap: wrap; gap: 10px; }
+.res-domain { font-family: var(--serif); font-size: 24px; font-weight: 700; display: flex; align-items: center; gap: 6px; letter-spacing: -.3px; }
+.res-scheme { color: var(--sage); font-size: 15px; font-weight: 600; font-family: var(--mono); }
+.res-meta { font-size: 11px; color: var(--ink4); margin-top: 3px; font-family: var(--mono); }
+.res-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+
+/* ── Card ── */
+.card { background: var(--paper); border: 1px solid var(--border); border-radius: var(--r); padding: 18px; box-shadow: var(--shadow); }
+.card-t { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .9px; color: var(--ink4); margin-bottom: 14px; display: flex; align-items: center; gap: 6px; }
+.card-t .ci { font-size: 13px; }
+
+/* ── Risk ── */
+.risk-row { display: grid; grid-template-columns: 290px 1fr; gap: 16px; margin-bottom: 16px; }
+.risk-wrap { display: flex; align-items: center; gap: 18px; }
+.risk-circle { width: 88px; height: 88px; border-radius: 50%; position: relative; flex-shrink: 0; }
+.risk-svg { width: 88px; height: 88px; transform: rotate(-90deg); }
+.risk-track { fill: none; stroke: var(--cream2); stroke-width: 7; }
+.risk-fill { fill: none; stroke-width: 7; stroke-linecap: round; transition: stroke-dashoffset .9s cubic-bezier(.4,0,.2,1); }
+.risk-inner { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.risk-num { font-family: var(--serif); font-size: 22px; font-weight: 700; line-height: 1; }
+.risk-unit { font-size: 8px; color: var(--ink4); font-family: var(--mono); margin-top: 1px; }
+.risk-lvl { font-family: var(--serif); font-size: 20px; font-weight: 700; }
+.risk-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; margin-top: 5px; }
+.risk-total { font-size: 11px; color: var(--ink4); margin-top: 6px; }
+.sev-row { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 12px; }
+.sev { display: flex; flex-direction: column; align-items: center; padding: 7px 11px; border-radius: 8px; font-size: 9px; font-weight: 600; min-width: 54px; text-transform: uppercase; letter-spacing: .5px; }
+.sev .sn { font-family: var(--serif); font-size: 20px; font-weight: 700; line-height: 1.2; }
+.sev.sc { background: var(--rust-lt); color: var(--rust); border: 1px solid var(--rust-md); }
+.sev.sh { background: var(--amber-lt); color: var(--amber); border: 1px solid var(--amber-md); }
+.sev.sm { background: #FFFAEB; color: #92400E; border: 1px solid #FDE68A; }
+.sev.sl { background: var(--sage-lt); color: var(--sage); border: 1px solid var(--sage-md); }
+
+/* ── Grid ── */
+.g2 { display: grid; grid-template-columns: repeat(2,1fr); gap: 16px; margin-bottom: 16px; }
+.g3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 16px; }
+.g4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 16px; }
+.mb { margin-bottom: 16px; }
+
+/* ── KV ── */
+.kv { display: flex; align-items: flex-start; padding: 6px 0; border-bottom: 1px solid var(--cream2); }
+.kv:last-child { border-bottom: none; }
+.kk { color: var(--ink4); font-size: 11px; min-width: 130px; flex-shrink: 0; padding-top: 1px; }
+.kv_v { color: var(--ink); font-size: 12.5px; word-break: break-all; }
+.mono { font-family: var(--mono); font-size: 11.5px; color: var(--teal); }
+
+/* ── Chips ── */
+.chip { display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; border-radius: 5px; font-size: 11px; font-weight: 500; margin: 2px; }
+.cg { background: var(--sage-lt); color: var(--sage); border: 1px solid var(--sage-md); }
+.cr { background: var(--rust-lt); color: var(--rust); border: 1px solid var(--rust-md); }
+.cy { background: var(--amber-lt); color: var(--amber); border: 1px solid var(--amber-md); }
+.cb { background: var(--sky-lt); color: var(--sky); border: 1px solid var(--sky-md); }
+.cgr { background: var(--cream2); color: var(--ink3); border: 1px solid var(--border); }
+.ct { background: var(--teal-lt); color: var(--teal); border: 1px solid #99F6E4; }
+.cp { background: var(--plum-lt); color: var(--plum); border: 1px solid #DDD6FE; }
+.co { background: #FFF7ED; color: #9A3412; border: 1px solid #FED7AA; }
+
+/* ── Findings ── */
+.finding { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 9px; margin-bottom: 6px; border: 1px solid; }
+.finding.critical { background: var(--rust-lt); border-color: var(--rust-md); }
+.finding.high { background: var(--amber-lt); border-color: var(--amber-md); }
+.finding.medium { background: #FFFAEB; border-color: #FDE68A; }
+.finding.low { background: var(--sage-lt); border-color: var(--sage-md); }
+.fsev { font-size: 9px; font-weight: 700; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; flex-shrink: 0; margin-top: 1px; letter-spacing: .3px; }
+.fsev.critical { background: var(--rust); color: #fff; }
+.fsev.high { background: var(--amber); color: #fff; }
+.fsev.medium { background: #B45309; color: #fff; }
+.fsev.low { background: var(--sage); color: #fff; }
+.ftxt { font-size: 12.5px; color: var(--ink2); line-height: 1.5; }
+
+/* ── DNS ── */
+.dns-t { display: flex; flex-direction: column; margin-bottom: 10px; }
+.dns-label { font-size: 9px; font-weight: 700; text-transform: uppercase; color: var(--sky); background: var(--sky-lt); border: 1px solid var(--sky-md); padding: 1px 7px; border-radius: 4px; display: inline-flex; margin-bottom: 4px; width: fit-content; letter-spacing: .5px; }
+.dns-val { font-size: 11px; font-family: var(--mono); color: var(--ink3); padding: 3px 8px; background: var(--cream); border-radius: 4px; margin: 1px 0; word-break: break-all; border: 1px solid var(--border); }
+
+/* ── Score bar ── */
+.score-bar { background: var(--cream2); border-radius: 4px; height: 8px; overflow: hidden; margin-bottom: 3px; }
+.score-fill { height: 100%; border-radius: 4px; transition: width .7s ease; }
+.score-labels { display: flex; justify-content: space-between; font-size: 9px; color: var(--ink4); font-family: var(--mono); }
+
+/* ── Port Grid ── */
+.port-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.port { display: flex; flex-direction: column; align-items: center; padding: 9px 11px; border-radius: 9px; min-width: 68px; text-align: center; border: 1px solid; }
+.port.safe { background: var(--sage-lt); border-color: var(--sage-md); }
+.port.risky { background: var(--rust-lt); border-color: var(--rust-md); }
+.port-n { font-family: var(--serif); font-size: 16px; font-weight: 700; line-height: 1; }
+.port-s { font-size: 9px; margin-top: 3px; font-family: var(--mono); }
+.port.safe .port-n { color: var(--sage); }
+.port.safe .port-s { color: var(--sage); opacity: .7; }
+.port.risky .port-n { color: var(--rust); }
+.port.risky .port-s { color: var(--rust); opacity: .7; }
+
+/* ── SSL ── */
+.ssl-exp { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; padding: 2px 8px; border-radius: 5px; font-family: var(--mono); }
+.ssl-ok { background: var(--sage-lt); color: var(--sage); border: 1px solid var(--sage-md); }
+.ssl-warn { background: var(--amber-lt); color: var(--amber); border: 1px solid var(--amber-md); }
+.ssl-crit { background: var(--rust-lt); color: var(--rust); border: 1px solid var(--rust-md); }
+
+/* ── Tech ── */
+.tech-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.tech { display: flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 7px; font-size: 12px; background: var(--cream2); border: 1px solid var(--border); }
+.tcat { font-size: 9px; color: var(--ink4); }
+
+/* ── Subdomain table ── */
+.sub-tbl { width: 100%; border-collapse: collapse; }
+.sub-tbl th { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .7px; color: var(--ink4); text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+.sub-tbl td { font-size: 12px; padding: 7px 8px; border-bottom: 1px solid var(--cream2); font-family: var(--mono); }
+.sub-tbl tr:hover td { background: var(--cream); }
+
+/* ── Geo ── */
+.geo-box { background: var(--cream); border-radius: 9px; padding: 13px; margin-bottom: 12px; display: flex; align-items: center; gap: 13px; border: 1px solid var(--border); }
+.geo-flag { font-size: 28px; }
+.geo-city { font-family: var(--serif); font-size: 15px; font-weight: 700; color: var(--ink); }
+.geo-region { font-size: 11px; color: var(--ink4); font-family: var(--mono); margin-top: 2px; }
+
+/* ── Empty State ── */
+.empty { text-align: center; padding: 70px 20px; color: var(--ink4); }
+.empty .big-i { font-size: 56px; margin-bottom: 16px; opacity: .4; }
+.empty p { font-size: 13.5px; line-height: 1.7; color: var(--ink3); }
+.empty .hint { font-size: 11px; font-family: var(--mono); color: var(--ink4); margin-top: 6px; }
+
+/* ── History Page ── */
+#page-history { display: none; }
+.hist-stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 20px; }
+.stat-card { background: var(--paper); border: 1px solid var(--border); border-radius: var(--r); padding: 16px 18px; box-shadow: var(--shadow); }
+.stat-num { font-family: var(--serif); font-size: 30px; font-weight: 700; color: var(--ink); line-height: 1; }
+.stat-lbl { font-size: 10px; color: var(--ink4); text-transform: uppercase; letter-spacing: .7px; margin-top: 4px; }
+.hist-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.hist-table th { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .7px; color: var(--ink4); text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+.hist-table td { padding: 10px 14px; border-bottom: 1px solid var(--cream2); vertical-align: middle; }
+.hist-table tr:hover td { background: var(--cream); cursor: pointer; }
+.risk-badge-sm { display: inline-flex; align-items: center; font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 20px; }
+.rb-critical { background: var(--rust-lt); color: var(--rust); border: 1px solid var(--rust-md); }
+.rb-high { background: var(--amber-lt); color: var(--amber); border: 1px solid var(--amber-md); }
+.rb-medium { background: #FFFAEB; color: #92400E; border: 1px solid #FDE68A; }
+.rb-low { background: var(--sage-lt); color: var(--sage); border: 1px solid var(--sage-md); }
+.hist-actions { display: flex; gap: 5px; align-items: center; }
+
+/* ── Print ── */
+@media print {
+  .sidebar,.topbar,.hero,.res-actions,.nav-item,.scan-prog { display: none !important; }
+  .main { overflow: visible; }
+  .content { padding: 10px; max-width: 100%; }
+  .card { break-inside: avoid; box-shadow: none; }
+  body { background: #fff; }
+}
+
+/* ── Responsive ── */
+@media (max-width: 960px) {
+  .sidebar { display: none; }
+  .hamburger { display: flex; }
+  .sidebar { position: fixed; left: -280px; top: 0; height: 100vh; z-index: 1000; transition: left .25s; box-shadow: 4px 0 24px rgba(0,0,0,.12); display: flex; }
+  .sidebar.open { left: 0; }
+  .sb-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.3); z-index: 999; }
+  .sb-overlay.show { display: block; }
+  .g3,.g4 { grid-template-columns: repeat(2,1fr); }
+  .risk-row { grid-template-columns: 1fr; }
+  .hist-stats { grid-template-columns: repeat(2,1fr); }
+}
+@media (max-width: 600px) {
+  .g2,.g3,.g4 { grid-template-columns: 1fr; }
+  .content { padding: 14px; }
+  .hist-stats { grid-template-columns: 1fr 1fr; }
+}
+
+/* ── Animations ── */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.fade-in { animation: fadeUp .3s ease both; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .5; } }
+.pulsing { animation: pulse 1.5s infinite; }
+
+/* ── Zones ── */
+.zone { display: flex; gap: 11px; padding: 11px 13px; border-radius: 9px; margin-bottom: 7px; border: 1px solid; }
+.zone.critical { background: var(--rust-lt); border-color: var(--rust-md); }
+.zone.high { background: var(--amber-lt); border-color: var(--amber-md); }
+.zone.medium { background: #FFFAEB; border-color: #FDE68A; }
+.zone.low { background: var(--sage-lt); border-color: var(--sage-md); }
+.zone-icon { font-size: 18px; flex-shrink: 0; width: 24px; text-align: center; }
+.zone-title { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+.zone.critical .zone-title { color: var(--rust); }
+.zone.high .zone-title { color: var(--amber); }
+.zone.medium .zone-title { color: #92400E; }
+.zone.low .zone-title { color: var(--sage); }
+.zone-detail { font-size: 12px; color: var(--ink3); margin-bottom: 3px; }
+.zone-fix { font-size: 11px; color: var(--teal); font-family: var(--mono); }
+
+/* ── Map ── */
+#locationMap { width: 100%; height: 220px; border-radius: 9px; overflow: hidden; background: var(--cream2); border: 1px solid var(--border); }
+.map-placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: var(--ink4); gap: 8px; font-family: var(--mono); font-size: 12px; }
+
+/* ── Bulk ── */
+#page-bulk { display: none; }
+.bulk-drop { border: 2px dashed var(--border2); border-radius: 10px; padding: 32px; text-align: center; cursor: pointer; transition: .15s; }
+.bulk-drop:hover, .bulk-drop.drag { border-color: var(--ink); background: var(--cream); }
+.bulk-drop input { display: none; }
+.bulk-result-row { display: grid; grid-template-columns: 1fr 80px 80px 60px 60px 60px 70px; gap: 8px; align-items: center; padding: 9px 12px; border-bottom: 1px solid var(--cream2); font-size: 12px; }
+.bulk-result-row:hover { background: var(--cream); }
+.bulk-hdr { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .7px; color: var(--ink4); }
+@media(max-width:700px){ .bulk-result-row { grid-template-columns: 1fr 70px 65px 55px; } }
+
+/* ── Content Analysis ── */
+.ca-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--cream2); font-size: 12.5px; }
+.ca-row:last-child { border-bottom: none; }
+.ca-label { color: var(--ink4); font-size: 11.5px; min-width: 160px; flex-shrink: 0; }
+.ca-val { color: var(--ink); }
+
+/* ── Mobile table ── */
+@media(max-width:600px){
+  .hist-table thead { display: none; }
+  .hist-table tr { display: block; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; padding: 10px; }
+  .hist-table td { display: flex; justify-content: space-between; padding: 4px 0; border: none; }
+  .hist-table td::before { content: attr(data-label); color: var(--ink4); font-size: 10px; }
+  .bulk-result-row { grid-template-columns: 1fr 65px; }
+  .bulk-result-row .hide-mobile { display: none; }
+}
+@media(max-width:400px){
+  .hero-title { font-size: 20px; }
+  .res-domain { font-size: 18px; }
+  .risk-wrap { flex-direction: column; align-items: center; text-align: center; }
+}
+</style>
+</head>
+<body>
+<div class="sb-overlay" id="sbOverlay" onclick="closeSidebar()"></div>
+<div class="layout">
+
+<!-- ═══ SIDEBAR ═══ -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-mark">
+      <div class="sb-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <div>
+        <div class="sb-title">Tirreno</div>
+        <div class="sb-sub">Web Security Tool</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-sec">Main</div>
+  <ul>
+    <li class="nav-item active" id="nav-scanner" onclick="showPage('scan')"><span class="ni">🔍</span> Domain Scanner</li>
+    <li class="nav-item" id="nav-history" onclick="showPage('history')"><span class="ni">📋</span> Scan History</li>
+    <li class="nav-item" id="nav-bulk" onclick="showPage('bulk')"><span class="ni">📦</span> Bulk Scan <span class="badge-new">NEW</span></li>
+  </ul>
+
+  <div class="nav-sec">Modules</div>
+  <ul>
+    <li class="nav-item" onclick="scrollToId('sec-network')"><span class="ni">🌐</span> Network & DNS</li>
+    <li class="nav-item" onclick="scrollToId('sec-ssl')"><span class="ni">🔒</span> SSL / TLS</li>
+    <li class="nav-item" onclick="scrollToId('sec-headers')"><span class="ni">📡</span> HTTP Headers</li>
+    <li class="nav-item" onclick="scrollToId('sec-ports')"><span class="ni">🚪</span> Port Scanner</li>
+    <li class="nav-item" onclick="scrollToId('sec-email')"><span class="ni">✉️</span> Email Security</li>
+    <li class="nav-item" onclick="scrollToId('sec-subs')"><span class="ni">🗂️</span> Subdomains <span class="badge-new">NEW</span></li>
+    <li class="nav-item" onclick="scrollToId('sec-tech')"><span class="ni">⚙️</span> Tech Stack</li>
+    <li class="nav-item" onclick="scrollToId('sec-whois')"><span class="ni">📝</span> WHOIS</li>
+    <li class="nav-item" onclick="scrollToId('sec-zones')"><span class="ni">⚡</span> Critical Zones <span class="badge-new">NEW</span></li>
+    <li class="nav-item" onclick="scrollToId('sec-content')"><span class="ni">🔬</span> Content Scan <span class="badge-new">NEW</span></li>
+    <li class="nav-item" onclick="scrollToId('sec-location')"><span class="ni">🗺️</span> Location Map <span class="badge-new">NEW</span></li>
+  </ul>
+
+  <div class="nav-sec">Reports</div>
+  <ul>
+    <li class="nav-item" id="nav-export" onclick="exportJSON()" style="display:none"><span class="ni">⬇️</span> Export JSON</li>
+    <li class="nav-item" onclick="printReport()"><span class="ni">🖨️</span> Print Report</li>
+  </ul>
+
+  <div class="sb-footer">
+    Tirreno v3.0 · Localhost Edition<br>
+    Major Project — Information Security
+  </div>
+</aside>
+
+<!-- ═══ MAIN ═══ -->
+<div class="main">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="hamburger" onclick="toggleSidebar()"><span></span><span></span><span></span></div>
+    <div class="tb-title">🛡️ Web Security Intelligence</div>
+    <div class="tb-sep"></div>
+    <div class="tb-meta" id="topbar-status">Ready to scan</div>
+    <div class="tb-right">
+      <span class="pill" id="topbar-time"></span>
+      <span class="pill"><span class="dot-green"></span>localhost:5000</span>
+    </div>
+  </div>
+
+  <!-- ═══ PAGE: Scanner ═══ -->
+  <div class="content" id="page-scan">
+
+    <!-- Hero -->
+    <div class="hero">
+      <div class="hero-deco"></div>
+      <div class="hero-head">
+        <div class="hero-title">Scan any website for <em>security risks</em></div>
+        <div class="hero-sub">14 modules run in parallel — full report in under 30 seconds</div>
+      </div>
+      <div class="search-row">
+        <div class="input-wrap">
+          <span class="pfx">🌐</span>
+          <input type="text" id="domainInput" placeholder="e.g. google.com, github.com, example.org"
+                 onkeydown="if(event.key==='Enter') startScan()"/>
+        </div>
+        <button class="btn btn-primary" id="scanBtn" onclick="startScan()">⚡ Scan Now</button>
+        <button class="btn btn-ghost" id="clearBtn" onclick="clearResults()" style="display:none">✕ Clear</button>
+      </div>
+      <div class="quick-row">
+        <span class="ql">Try:</span>
+        <span class="qchip" onclick="quickScan('github.com')">github.com</span>
+        <span class="qchip" onclick="quickScan('stackoverflow.com')">stackoverflow.com</span>
+        <span class="qchip" onclick="quickScan('cloudflare.com')">cloudflare.com</span>
+        <span class="qchip" onclick="quickScan('wordpress.org')">wordpress.org</span>
+        <span class="qchip" onclick="quickScan('apache.org')">apache.org</span>
+      </div>
+      <!-- Progress -->
+      <div class="scan-prog" id="scanProgress">
+        <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+        <div class="steps" id="scanSteps">
+          <span class="step" id="s1"><span class="sd"></span>IP & Geo</span>
+          <span class="step" id="s2"><span class="sd"></span>DNS</span>
+          <span class="step" id="s3"><span class="sd"></span>WHOIS</span>
+          <span class="step" id="s4"><span class="sd"></span>SSL/TLS</span>
+          <span class="step" id="s5"><span class="sd"></span>HTTP Headers</span>
+          <span class="step" id="s6"><span class="sd"></span>Port Scan</span>
+          <span class="step" id="s7"><span class="sd"></span>Email Security</span>
+          <span class="step" id="s8"><span class="sd"></span>Subdomains</span>
+          <span class="step" id="s9"><span class="sd"></span>WAF Detection</span>
+          <span class="step" id="s10"><span class="sd"></span>Content Scan</span>
+          <span class="step" id="s11"><span class="sd"></span>Risk Score</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div id="results">
+      <div class="res-hdr">
+        <div>
+          <div class="res-domain">
+            <span class="res-scheme" id="res-scheme"></span>
+            <span id="res-domain"></span>
+          </div>
+          <div class="res-meta" id="res-meta"></div>
+        </div>
+        <div class="res-actions">
+          <button class="btn btn-ghost" onclick="exportJSON()">⬇️ Export JSON</button>
+          <button class="btn btn-ghost" onclick="startScan()">🔄 Re-scan</button>
+          <button class="btn btn-ghost" onclick="printReport()">🖨️ Print</button>
+        </div>
+      </div>
+
+      <!-- Risk + Overview -->
+      <div class="risk-row">
+        <div class="card" id="riskCard">
+          <div class="card-t"><span class="ci">⚠</span> Overall Risk Score</div>
+          <div class="risk-wrap">
+            <div class="risk-circle">
+              <svg class="risk-svg" viewBox="0 0 88 88">
+                <circle class="risk-track" cx="44" cy="44" r="37"/>
+                <circle class="risk-fill" id="riskCirclePath" cx="44" cy="44" r="37"
+                        stroke-dasharray="232" stroke-dashoffset="232"/>
+              </svg>
+              <div class="risk-inner">
+                <div class="risk-num" id="riskNum">—</div>
+                <div class="risk-unit">/100</div>
+              </div>
+            </div>
+            <div class="risk-info">
+              <div class="risk-lvl" id="riskLvl">—</div>
+              <div class="risk-badge" id="riskBadge"></div>
+              <div class="risk-total" id="riskTotal"></div>
+              <div class="sev-row" id="sevRow"></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-t"><span class="ci">📊</span> Scan Overview</div>
+          <div id="overviewKV"></div>
+        </div>
+      </div>
+
+      <!-- Findings -->
+      <div class="card mb">
+        <div class="card-t"><span class="ci">🚨</span> Security Findings</div>
+        <div id="findingsList"></div>
+      </div>
+
+      <!-- Network & DNS -->
+      <div class="g2" id="sec-network">
+        <div class="card">
+          <div class="card-t"><span class="ci">📍</span> IP & Geolocation</div>
+          <div id="geoBlock"></div>
+          <div id="ipKV"></div>
+        </div>
+        <div class="card">
+          <div class="card-t"><span class="ci">🗄️</span> DNS Records</div>
+          <div id="dnsBlock"></div>
+        </div>
+      </div>
+
+      <!-- SSL & WHOIS -->
+      <div class="g2" id="sec-ssl">
+        <div class="card">
+          <div class="card-t"><span class="ci">🔒</span> SSL / TLS Certificate</div>
+          <div id="sslBlock"></div>
+        </div>
+        <div class="card" id="sec-whois">
+          <div class="card-t"><span class="ci">📝</span> WHOIS Information</div>
+          <div id="whoisBlock"></div>
+        </div>
+      </div>
+
+      <!-- HTTP Headers -->
+      <div class="card mb" id="sec-headers">
+        <div class="card-t"><span class="ci">📡</span> HTTP Security Headers</div>
+        <div id="headersBlock"></div>
+      </div>
+
+      <!-- Port Scanner + WAF -->
+      <div class="g2" id="sec-ports">
+        <div class="card">
+          <div class="card-t"><span class="ci">🚪</span> Open Ports</div>
+          <div id="portsBlock"></div>
+        </div>
+        <div class="card">
+          <div class="card-t"><span class="ci">🛡️</span> WAF Detection</div>
+          <div id="wafBlock"></div>
+        </div>
+      </div>
+
+      <!-- Email Security -->
+      <div class="card mb" id="sec-email">
+        <div class="card-t"><span class="ci">✉️</span> Email Security (SPF / DKIM / DMARC)</div>
+        <div id="emailBlock"></div>
+      </div>
+
+      <!-- Tech Stack -->
+      <div class="card mb" id="sec-tech">
+        <div class="card-t"><span class="ci">⚙️</span> Technology Stack Detection</div>
+        <div id="techBlock"></div>
+      </div>
+
+      <!-- Subdomains -->
+      <div class="card mb" id="sec-subs">
+        <div class="card-t"><span class="ci">🗂️</span> Subdomain Enumeration</div>
+        <div id="subsBlock"></div>
+      </div>
+
+      <!-- Robots + Sitemap -->
+      <div class="g2 mb">
+        <div class="card">
+          <div class="card-t"><span class="ci">🤖</span> Robots.txt Analysis</div>
+          <div id="robotsBlock"></div>
+        </div>
+        <div class="card">
+          <div class="card-t"><span class="ci">🗺️</span> Sitemap</div>
+          <div id="sitemapBlock"></div>
+        </div>
+      </div>
+
+      <!-- All Headers Raw -->
+      <div class="card mb">
+        <div class="card-t"><span class="ci">📋</span> All Response Headers</div>
+        <div id="allHeadersBlock"></div>
+      </div>
+
+      <!-- Page Info -->
+      <div class="card mb">
+        <div class="card-t"><span class="ci">🌍</span> Page Information</div>
+        <div id="pageInfoBlock"></div>
+      </div>
+
+      <!-- Critical Zones -->
+      <div class="card mb" id="sec-zones">
+        <div class="card-t"><span class="ci">⚡</span> Critical Zone Finder — Attack Surface</div>
+        <div id="zonesBlock"></div>
+      </div>
+
+      <!-- Content Analysis -->
+      <div class="card mb" id="sec-content">
+        <div class="card-t"><span class="ci">🔬</span> Content & Phishing Analysis</div>
+        <div id="contentBlock"></div>
+      </div>
+
+      <!-- Location Map -->
+      <div class="card mb" id="sec-location">
+        <div class="card-t"><span class="ci">🗺️</span> Server Location Tracker</div>
+        <div id="locationMapWrap">
+          <div id="locationMap"><div class="map-placeholder">📍 Scan a domain to see server location</div></div>
+        </div>
+        <div id="locationDetails" style="margin-top:12px"></div>
+      </div>
+
+    </div><!-- /results -->
+
+    <!-- Empty State -->
+    <div id="emptyState" class="empty">
+      <div class="big-i">🛡️</div>
+      <p>Enter a domain above to begin your security scan.</p>
+      <div class="hint">All 14 analysis modules run in parallel via Flask backend.</div>
+    </div>
+
+  </div><!-- /page-scan -->
+
+  <!-- ═══ PAGE: History ═══ -->
+  <div class="content" id="page-history" style="display:none">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+      <div>
+        <div style="font-family:var(--serif);font-size:22px;font-weight:700;color:var(--ink)">📋 Scan History</div>
+        <div style="font-size:12px;color:var(--ink4);font-family:var(--mono);margin-top:3px">All scans stored in SQLite database</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-ghost" onclick="loadHistory()">🔄 Refresh</button>
+        <button class="btn btn-danger" onclick="clearAllHistory()">🗑️ Clear All</button>
+      </div>
+    </div>
+
+    <div class="hist-stats" id="histStats">
+      <div class="stat-card"><div class="stat-num" id="statTotal">—</div><div class="stat-lbl">Total Scans</div></div>
+      <div class="stat-card"><div class="stat-num" id="statDomains">—</div><div class="stat-lbl">Unique Domains</div></div>
+      <div class="stat-card"><div class="stat-num" id="statAvgRisk">—</div><div class="stat-lbl">Avg Risk Score</div></div>
+      <div class="stat-card"><div class="stat-num" id="statTopRisk">—</div><div class="stat-lbl">Critical Scans</div></div>
+    </div>
+
+    <div class="card" style="padding:0;overflow:hidden">
+      <table class="hist-table" id="histTable">
+        <thead>
+          <tr>
+            <th>Domain</th><th>Scan ID</th><th>Timestamp</th>
+            <th>Risk Level</th><th>Score</th><th>Scan Time</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="histBody">
+          <tr><td colspan="7" style="text-align:center;padding:40px;color:var(--ink4)">Loading history...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══ PAGE: Bulk Scan ═══ -->
+  <div class="content" id="page-bulk" style="display:none">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px">
+      <div>
+        <div style="font-family:var(--serif);font-size:22px;font-weight:700;color:var(--ink)">📦 Bulk Domain Scan</div>
+        <div style="font-size:12px;color:var(--ink4);font-family:var(--mono);margin-top:3px">Scan up to 100 domains — SSL, email security, risk score, location</div>
+      </div>
+    </div>
+
+    <div class="card mb">
+      <div class="card-t">📋 Paste Domains (one per line)</div>
+      <textarea id="bulkTextarea" rows="6"
+        style="width:100%;background:var(--cream);border:1.5px solid var(--border2);border-radius:8px;padding:11px 13px;color:var(--ink);font-family:var(--mono);font-size:12px;resize:vertical;outline:none;margin-bottom:12px;transition:border-color .15s"
+        onfocus="this.style.borderColor='var(--ink)'" onblur="this.style.borderColor='var(--border2)'"
+        placeholder="google.com&#10;github.com&#10;example.org&#10;..."></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="startBulkScan()">⚡ Scan All</button>
+        <button class="btn btn-ghost" onclick="document.getElementById('bulkTextarea').value=''">✕ Clear</button>
+      </div>
+    </div>
+
+    <div class="card mb">
+      <div class="card-t">📁 Or Upload File (.txt / .csv)</div>
+      <label class="bulk-drop" id="bulkDrop">
+        <input type="file" id="bulkFileInput" accept=".txt,.csv" onchange="handleBulkFile(event)">
+        <div style="font-size:28px;margin-bottom:8px">📂</div>
+        <div style="font-weight:600;margin-bottom:4px;color:var(--ink2)">Drop file here or click to browse</div>
+        <div style="font-size:11px;color:var(--ink4)">One domain per line</div>
+      </label>
+    </div>
+
+    <div id="bulkProgress" style="display:none;margin-bottom:14px">
+      <div class="prog-track"><div class="prog-fill pulsing" id="bulkProgFill" style="width:100%"></div></div>
+      <div style="font-size:12px;color:var(--ink4);font-family:var(--mono);margin-top:6px">Scanning domains in parallel…</div>
+    </div>
+
+    <div id="bulkResults" style="display:none">
+      <div class="card" style="padding:0;overflow-x:auto"><div id="bulkResultsInner"></div></div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+</div><!-- /layout -->
+
+<script>
+let currentData = null;
+
+// Clock
+function tick() { const el = document.getElementById('topbar-time'); if (el) el.textContent = new Date().toLocaleTimeString(); }
+tick(); setInterval(tick, 1000);
+
+function toggleSidebar() { document.querySelector('.sidebar').classList.toggle('open'); document.getElementById('sbOverlay').classList.toggle('show'); }
+function closeSidebar() { document.querySelector('.sidebar').classList.remove('open'); document.getElementById('sbOverlay').classList.remove('show'); }
+
+function showPage(page) {
+  document.getElementById('page-scan').style.display    = page === 'scan'    ? '' : 'none';
+  document.getElementById('page-history').style.display = page === 'history' ? '' : 'none';
+  document.getElementById('page-bulk').style.display    = page === 'bulk'    ? '' : 'none';
+  document.getElementById('nav-scanner').classList.toggle('active', page === 'scan');
+  document.getElementById('nav-history').classList.toggle('active', page === 'history');
+  document.getElementById('nav-bulk').classList.toggle('active', page === 'bulk');
+  if (page === 'history') loadHistory();
+  closeSidebar();
+}
+
+function quickScan(domain) { document.getElementById('domainInput').value = domain; showPage('scan'); startScan(); }
+function scrollToId(id) { const el = document.getElementById(id); if (el) el.scrollIntoView({behavior:'smooth',block:'start'}); closeSidebar(); }
+
+// Progress
+let progTimer = null;
+const STEPS = ['s1','s2','s3','s4','s5','s6','s7','s8','s9','s10','s11'];
+function startProgress() {
+  document.getElementById('scanProgress').style.display = 'block';
+  STEPS.forEach(s => { const el = document.getElementById(s); if (el) el.classList.remove('active','done'); });
+  document.getElementById('progFill').style.width = '0%';
+  let step = 0;
+  progTimer = setInterval(() => {
+    if (step < STEPS.length) {
+      if (step > 0) { const prev = document.getElementById(STEPS[step-1]); if (prev) prev.classList.replace('active','done'); }
+      const cur = document.getElementById(STEPS[step]); if (cur) cur.classList.add('active');
+      document.getElementById('progFill').style.width = ((step+1)/STEPS.length*88)+'%';
+      step++;
+    }
+  }, 650);
+}
+function stopProgress() {
+  clearInterval(progTimer);
+  STEPS.forEach(s => { const el = document.getElementById(s); if (el) el.classList.add('done'); });
+  document.getElementById('progFill').style.width = '100%';
+  setTimeout(() => document.getElementById('scanProgress').style.display = 'none', 900);
+}
+
+// Main Scan
+async function startScan() {
+  const domain = document.getElementById('domainInput').value.trim();
+  if (!domain) { alert('Please enter a domain name.'); return; }
+  const btn = document.getElementById('scanBtn');
+  btn.disabled = true; btn.textContent = '⏳ Scanning…';
+  document.getElementById('topbar-status').textContent = `Scanning ${domain}…`;
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('emptyState').style.display = 'none';
+  document.getElementById('clearBtn').style.display = 'none';
+  startProgress();
+  try {
+    const resp = await fetch('/api/scan', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({domain}) });
+    const data = await resp.json();
+    if (data.error) { alert('Error: ' + data.error); return; }
+    currentData = data; stopProgress(); renderResults(data);
+    document.getElementById('topbar-status').textContent = `✓ Scan completed in ${data.scan_time}s`;
+    document.getElementById('nav-export').style.display = '';
+    document.getElementById('clearBtn').style.display = '';
+  } catch(e) { stopProgress(); alert('Scan failed: '+e.message); document.getElementById('topbar-status').textContent = 'Scan failed'; }
+  finally { btn.disabled = false; btn.textContent = '⚡ Scan Now'; }
+}
+
+function clearResults() {
+  currentData = null;
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('emptyState').style.display = 'block';
+  document.getElementById('clearBtn').style.display = 'none';
+  document.getElementById('topbar-status').textContent = 'Ready to scan';
+  document.getElementById('domainInput').value = '';
+}
+
+// Render All
+function renderResults(d) {
+  document.getElementById('results').style.display = 'block';
+  document.getElementById('emptyState').style.display = 'none';
+  const http = d.http || {};
+  document.getElementById('res-scheme').textContent = (http.scheme||'https')+'://';
+  document.getElementById('res-domain').textContent = d.domain;
+  document.getElementById('res-meta').textContent = `Scanned ${d.timestamp} · ID: ${d.scan_id} · ${d.scan_time}s`;
+  renderRisk(d.risk); renderOverview(d); renderFindings(d.risk?.findings||[]);
+  renderIP(d.ip_info); renderDNS(d.dns_records); renderSSL(d.ssl); renderWHOIS(d.whois);
+  renderHeaders(d.http); renderPorts(d.ports); renderWAF(d.waf); renderEmail(d.email_security);
+  renderTech(d.http?.technologies||[]); renderSubdomains(d.subdomains||[]);
+  renderRobots(d.robots||{}); renderAllHeaders(d.http?.all_headers||{}); renderPageInfo(d.http);
+  renderZones(d.critical_zones||[]); renderContentAnalysis(d.content_analysis||{}); renderLocationMap(d.ip_info);
+  setTimeout(() => document.getElementById('results').scrollIntoView({behavior:'smooth',block:'start'}), 100);
+}
+
+function renderRisk(risk) {
+  if (!risk) return;
+  const score = risk.score;
+  const circ = 2*Math.PI*37;
+  const offset = circ-(score/100*circ);
+  const path = document.getElementById('riskCirclePath');
+  path.style.stroke = risk.color; path.style.strokeDashoffset = offset;
+  document.getElementById('riskNum').textContent = score;
+  document.getElementById('riskNum').style.color = risk.color;
+  document.getElementById('riskLvl').textContent = risk.level;
+  document.getElementById('riskLvl').style.color = risk.color;
+  const badge = document.getElementById('riskBadge');
+  badge.textContent = risk.emoji+' '+risk.level+' Risk';
+  badge.style.cssText = `background:${risk.color}18;color:${risk.color};border:1px solid ${risk.color}40`;
+  document.getElementById('riskTotal').textContent = `${risk.summary?.total||0} issues found`;
+  const s = risk.summary||{};
+  document.getElementById('sevRow').innerHTML = `
+    <div class="sev sc"><div class="sn">${s.critical||0}</div>Critical</div>
+    <div class="sev sh"><div class="sn">${s.high||0}</div>High</div>
+    <div class="sev sm"><div class="sn">${s.medium||0}</div>Medium</div>
+    <div class="sev sl"><div class="sn">${s.low||0}</div>Low</div>`;
+}
+
+function renderOverview(d) {
+  const http=d.http||{},ip=d.ip_info||{},ssl=d.ssl||{};
+  const rows=[
+    ['Domain',`<span class="mono">${d.domain}</span>`],
+    ['IP Address',`<span class="mono">${ip.ip||'N/A'}</span>`],
+    ['Country',ip.country?`${ip.country} (${ip.countryCode||''})` :'N/A'],
+    ['ISP',ip.isp||'N/A'],
+    ['HTTP Status',http.status_code?statusChip(http.status_code):'N/A'],
+    ['Response Time',http.response_time?`<span class="mono">${http.response_time}ms</span>`:'N/A'],
+    ['SSL Valid',ssl.valid?'<span class="chip cg">✓ Valid</span>':'<span class="chip cr">✗ Invalid</span>'],
+    ['Page Title',`<span style="font-size:12px">${esc(http.page_title||'N/A')}</span>`],
+    ['WAF',d.waf?.has_waf?`<span class="chip cg">✓ ${d.waf.detected.join(', ')}</span>`:'<span class="chip cgr">None detected</span>'],
+    ['Open Ports',`${(d.ports||[]).length} open`],
+    ['Subdomains',`${(d.subdomains||[]).length} found`],
+    ['DNS Records',`${d.dns_records?._total||0} total`],
+    ['Critical Zones',`${(d.critical_zones||[]).filter(z=>z.severity==='critical').length} critical`],
+    ['Scan Time',`<span class="mono">${d.scan_time}s</span>`],
+  ];
+  document.getElementById('overviewKV').innerHTML = rows.map(([k,v])=>`<div class="kv"><div class="kk">${k}</div><div class="kv_v">${v}</div></div>`).join('');
+}
+
+function statusChip(code) { const cls=code<300?'cg':code<400?'cb':code<500?'cy':'cr'; return `<span class="chip ${cls}">${code}</span>`; }
+
+function renderFindings(findings) {
+  if (!findings.length) { document.getElementById('findingsList').innerHTML='<span class="chip cg">✓ No significant issues detected</span>'; return; }
+  const order={critical:0,high:1,medium:2,low:3};
+  const sorted=[...findings].sort((a,b)=>(order[a.severity]||9)-(order[b.severity]||9));
+  document.getElementById('findingsList').innerHTML = sorted.map(f=>`<div class="finding ${f.severity}"><span class="fsev ${f.severity}">${f.severity}</span><span class="ftxt">${esc(f.text)}</span></div>`).join('');
+}
+
+function renderIP(ip) {
+  if (!ip||ip.error) { document.getElementById('geoBlock').innerHTML='<span class="chip cr">Could not resolve IP</span>'; return; }
+  const flagMap={US:'🇺🇸',GB:'🇬🇧',DE:'🇩🇪',FR:'🇫🇷',IN:'🇮🇳',CN:'🇨🇳',JP:'🇯🇵',CA:'🇨🇦',AU:'🇦🇺',BR:'🇧🇷',NL:'🇳🇱',RU:'🇷🇺',SG:'🇸🇬',KR:'🇰🇷',IT:'🇮🇹',ES:'🇪🇸',SE:'🇸🇪',NO:'🇳🇴',CH:'🇨🇭',PL:'🇵🇱',AE:'🇦🇪',SA:'🇸🇦',ZA:'🇿🇦',MX:'🇲🇽',AR:'🇦🇷',TR:'🇹🇷',UA:'🇺🇦',PK:'🇵🇰',BD:'🇧🇩',ID:'🇮🇩',MY:'🇲🇾',TH:'🇹🇭',VN:'🇻🇳',PH:'🇵🇭'};
+  const flag=flagMap[ip.countryCode]||'🏳️';
+  document.getElementById('geoBlock').innerHTML=`<div class="geo-box"><div class="geo-flag">${flag}</div><div><div class="geo-city">${ip.city||'Unknown'}, ${ip.regionName||''}</div><div class="geo-region">${ip.country||'Unknown'} · ${ip.timezone||''}</div></div></div>`;
+  const rows=[['IP Address',`<span class="mono">${ip.ip}</span>`],['Reverse DNS',`<span class="mono">${ip.rdns||'N/A'}</span>`],['ASN',`<span class="mono">${ip.as||'N/A'}</span>`],['Organization',ip.org||ip.isp||'N/A'],['ISP',ip.isp||'N/A'],['Lat / Lon',`<span class="mono">${ip.lat||'?'}, ${ip.lon||'?'}</span>`],['Proxy / VPN',ip.proxy?'<span class="chip cy">⚠ Flagged</span>':'<span class="chip cg">Clean</span>'],['Hosting',ip.hosting?'<span class="chip cb">Cloud/VPS</span>':'<span class="chip cgr">Residential</span>'],['Mobile',ip.mobile?'<span class="chip cp">Mobile IP</span>':'<span class="chip cgr">Non-mobile</span>']];
+  document.getElementById('ipKV').innerHTML=rows.map(([k,v])=>`<div class="kv"><div class="kk">${k}</div><div class="kv_v">${v}</div></div>`).join('');
+}
+
+function renderDNS(dns) {
+  if (!dns) return;
+  const typeOrder=['A','AAAA','MX','NS','TXT','CNAME','CAA','SOA'];
+  let html='';
+  for (const t of typeOrder) { const vals=dns[t]; if (!vals||!vals.length) continue; html+=`<div class="dns-t"><span class="dns-label">${t}</span>${vals.map(v=>`<div class="dns-val">${esc(v)}</div>`).join('')}</div>`; }
+  document.getElementById('dnsBlock').innerHTML=html||'<span class="chip cgr">No records found</span>';
+}
+
+function renderSSL(ssl) {
+  if (!ssl) return;
+  if (!ssl.valid) { document.getElementById('sslBlock').innerHTML=`<div class="chip cr">✗ ${esc(ssl.error||'Invalid certificate')}</div>`; return; }
+  const dc=ssl.days_remaining<14?'ssl-crit':ssl.days_remaining<30?'ssl-warn':'ssl-ok';
+  const di=ssl.days_remaining<14?'🔴':ssl.days_remaining<30?'🟡':'🟢';
+  const rows=[['Status','<span class="chip cg">✓ Valid & Trusted</span>'],['Subject CN',`<span class="mono">${esc(ssl.subject_cn)}</span>`],['Issued To',esc(ssl.subject_org||'N/A')],['Issued By',esc(ssl.issuer_org)],['Valid From',`<span class="mono">${ssl.not_before}</span>`],['Expires',`<span class="mono">${ssl.not_after}</span>`],['Days Left',`<span class="ssl-exp ${dc}">${di} ${ssl.days_remaining} days</span>`],['Cipher',`<span class="mono">${esc(ssl.cipher||'N/A')}</span>`],['Version',`<span class="mono">${ssl.version}</span>`],['Serial',`<span class="mono" style="font-size:10px">${esc(ssl.serial||'N/A')}</span>`]];
+  let html=rows.map(([k,v])=>`<div class="kv"><div class="kk">${k}</div><div class="kv_v">${v}</div></div>`).join('');
+  if (ssl.san&&ssl.san.length) html+=`<div style="margin-top:10px"><div class="card-t" style="margin-bottom:6px">Subject Alternative Names (${ssl.san.length})</div><div style="display:flex;flex-wrap:wrap;gap:3px">${ssl.san.map(s=>`<span class="chip ct">${esc(s)}</span>`).join('')}</div></div>`;
+  document.getElementById('sslBlock').innerHTML=html;
+}
+
+function renderWHOIS(w) {
+  if (!w) return;
+  if (w.error) { document.getElementById('whoisBlock').innerHTML=`<span class="chip cy">⚠ ${esc(w.error)}</span>`; return; }
+  const rows=[['Registrar',esc(w.registrar)],['Created',`<span class="mono">${esc(w.creation_date)}</span>`],['Expires',`<span class="mono">${esc(w.expiration_date)}</span>`],['Updated',`<span class="mono">${esc(w.updated_date)}</span>`],['Country',esc(w.country)],['Organization',esc(w.org||'N/A')],['Domain Age',w.age_years!=null?`<span class="mono">${w.age_years} years</span>`:'N/A']];
+  let html=rows.map(([k,v])=>`<div class="kv"><div class="kk">${k}</div><div class="kv_v">${v}</div></div>`).join('');
+  if (w.name_servers&&w.name_servers.length) html+=`<div style="margin-top:10px"><div class="card-t" style="margin-bottom:5px">Nameservers</div>${w.name_servers.slice(0,8).map(ns=>`<div class="dns-val">${esc(ns)}</div>`).join('')}</div>`;
+  if (w.status&&w.status.length) html+=`<div style="margin-top:10px"><div class="card-t" style="margin-bottom:5px">Status</div><div style="display:flex;flex-wrap:wrap;gap:3px">${w.status.slice(0,5).map(s=>`<span class="chip cb" style="font-size:9px">${esc(s.split(' ')[0])}</span>`).join('')}</div></div>`;
+  document.getElementById('whoisBlock').innerHTML=html;
+}
+
+function renderHeaders(http) {
+  if (!http||http.error) { document.getElementById('headersBlock').innerHTML='<span class="chip cr">Could not fetch headers</span>'; return; }
+  const hs=http.header_score||{};
+  const score=hs.score||0; const grade=hs.grade||'F';
+  const barColor=score>=80?'var(--sage)':score>=50?'var(--amber)':'var(--rust)';
+  const gradeColor={A:'var(--sage)',B:'var(--sage)',C:'var(--amber)',D:'#92400E',F:'var(--rust)'}[grade]||'var(--rust)';
+  let html=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px"><span style="font-size:13px;font-weight:600">Security Headers Score</span><div style="display:flex;align-items:center;gap:8px"><span style="font-family:var(--serif);font-size:26px;font-weight:700;color:${gradeColor}">Grade ${grade}</span><span style="font-size:13px;color:var(--ink4);font-family:var(--mono)">${score}/100</span></div></div><div class="score-bar"><div class="score-fill" style="width:${score}%;background:${barColor}"></div></div><div class="score-labels"><span>0</span><span>50</span><span>100</span></div>`;
+  if (hs.present&&hs.present.length) html+=`<div style="margin:14px 0 6px"><div style="font-size:10px;font-weight:600;color:var(--sage);margin-bottom:6px;text-transform:uppercase;letter-spacing:.7px">✅ Present (${hs.present.length})</div>${hs.present.map(h=>`<div class="kv"><div class="kk" style="color:var(--sage)">${h.header}</div><div class="kv_v mono" style="font-size:10px">${esc((h.value||'').substring(0,100))}</div></div>`).join('')}</div>`;
+  if (hs.missing&&hs.missing.length) html+=`<div style="margin:14px 0 6px"><div style="font-size:10px;font-weight:600;color:var(--rust);margin-bottom:6px;text-transform:uppercase;letter-spacing:.7px">❌ Missing (${hs.missing.length})</div>${hs.missing.map(h=>`<div class="kv"><div class="kk" style="color:var(--rust)">${h.header}</div><div class="kv_v" style="font-size:12px;color:var(--ink3)">${h.desc} <span style="color:var(--rust);font-family:var(--mono)">(-${h.weight}pts)</span></div></div>`).join('')}</div>`;
+  if (hs.leaked&&hs.leaked.length) html+=`<div style="margin:14px 0 6px"><div style="font-size:10px;font-weight:600;color:var(--amber);margin-bottom:6px;text-transform:uppercase;letter-spacing:.7px">⚠ Info-Leaking Headers</div>${hs.leaked.map(h=>`<div class="kv"><div class="kk" style="color:var(--amber)">${h.header}</div><div class="kv_v mono" style="font-size:10px">${esc(h.value||'')}</div></div>`).join('')}</div>`;
+  document.getElementById('headersBlock').innerHTML=html;
+}
+
+function renderPorts(ports) {
+  if (!ports||!ports.length) { document.getElementById('portsBlock').innerHTML='<span class="chip cgr">No common open ports detected</span>'; return; }
+  const risky=ports.filter(p=>p.risky).length;
+  let html=`<div style="margin-bottom:12px;font-size:12px;color:var(--ink3)">${ports.length} open port${ports.length>1?'s':''} found · <span style="color:var(--rust);font-weight:600">${risky} risky</span></div>`;
+  html+=`<div class="port-grid">${ports.map(p=>`<div class="port ${p.risky?'risky':'safe'}"><div class="port-n">${p.port}</div><div class="port-s">${p.service}</div></div>`).join('')}</div>`;
+  html+=`<div style="margin-top:12px;font-size:11px"><span class="chip cr">■</span> Dangerous &nbsp;<span class="chip cg">■</span> Standard</div>`;
+  document.getElementById('portsBlock').innerHTML=html;
+}
+
+function renderWAF(waf) {
+  if (!waf) return;
+  if (waf.has_waf&&waf.detected.length) {
+    document.getElementById('wafBlock').innerHTML=`<div class="chip cg" style="font-size:12px;padding:5px 10px;margin-bottom:12px">✓ WAF Detected</div><div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px">${waf.detected.map(w=>`<span class="chip ct">${esc(w)}</span>`).join('')}</div><div class="kv"><div class="kk">Probe Status</div><div class="kv_v">${statusChip(waf.probe_status)}</div></div>`;
+  } else {
+    document.getElementById('wafBlock').innerHTML=`<div class="chip cy" style="font-size:12px;padding:5px 10px;margin-bottom:12px">⚠ No WAF Detected</div><div style="font-size:13px;color:var(--ink3);line-height:1.6">No Web Application Firewall signatures detected. Consider deploying Cloudflare, AWS WAF, or Sucuri for protection.</div>`;
+  }
+}
+
+function renderEmail(em) {
+  if (!em) return;
+  const rows=[['SPF Record',em.spf_valid?`<span class="chip cg">✓ Present</span><div class="mono" style="font-size:10px;margin-top:3px">${esc((em.spf||'').substring(0,100))}</div>`:'<span class="chip cr">✗ Missing — spoofing risk</span>'],['DMARC Policy',em.dmarc_valid?`<span class="chip cg">✓ Policy: ${em.dmarc_policy}</span><div class="mono" style="font-size:10px;margin-top:3px">${esc((em.dmarc||'').substring(0,100))}</div>`:'<span class="chip cr">✗ Missing — phishing risk</span>'],['DKIM',em.dkim_valid?`<span class="chip cg">✓ Selector: ${em.dkim_selector}</span>`:'<span class="chip cy">⚠ Not detected</span>'],['BIMI',em.bimi?'<span class="chip ct">✓ BIMI Enabled</span>':'<span class="chip cgr">Not configured</span>']];
+  let html=rows.map(([k,v])=>`<div class="kv"><div class="kk" style="min-width:110px">${k}</div><div class="kv_v">${v}</div></div>`).join('');
+  if (em.mx&&em.mx.length) html+=`<div style="margin-top:12px"><div class="card-t" style="margin-bottom:5px">MX Records</div>${em.mx.map(m=>`<div class="dns-val">${esc(m)}</div>`).join('')}</div>`;
+  document.getElementById('emailBlock').innerHTML=html;
+}
+
+function renderTech(techs) {
+  if (!techs||!techs.length) { document.getElementById('techBlock').innerHTML='<span class="chip cgr">No technologies detected</span>'; return; }
+  const catColors={'Web Server':'cb','CDN / Hosting':'ct','CMS':'cp','Frontend':'co','Runtime':'cy'};
+  document.getElementById('techBlock').innerHTML=`<div class="tech-list">${techs.map(t=>`<div class="tech"><span class="chip ${catColors[t.category]||'cgr'}" style="border:none;background:none;padding:0;font-size:12.5px;font-weight:600">${esc(t.name)}</span><span class="tcat">[${esc(t.category)}]</span></div>`).join('')}</div>`;
+}
+
+function renderSubdomains(subs) {
+  if (!subs||!subs.length) { document.getElementById('subsBlock').innerHTML='<span class="chip cgr">No subdomains found from wordlist scan</span>'; return; }
+  document.getElementById('subsBlock').innerHTML=`<div style="font-size:12px;color:var(--ink4);margin-bottom:10px">${subs.length} subdomain${subs.length>1?'s':''} discovered</div><table class="sub-tbl"><thead><tr><th>Subdomain</th><th>IP Address(es)</th></tr></thead><tbody>${subs.map(s=>`<tr><td><span class="chip ct">${esc(s.subdomain)}</span></td><td>${s.ips.map(ip=>`<span class="mono" style="font-size:11px">${esc(ip)}</span>`).join(' ')}</td></tr>`).join('')}</tbody></table>`;
+}
+
+function renderRobots(robots) {
+  const rb=robots.robots||{};
+  if (rb.found) {
+    let html=`<span class="chip cg">✓ Found (${rb.size} bytes)</span>`;
+    if (rb.disallowed&&rb.disallowed.length) html+=`<div style="margin-top:10px"><div style="font-size:10px;font-weight:600;color:var(--ink4);margin-bottom:5px;text-transform:uppercase;letter-spacing:.7px">Disallowed Paths (${rb.disallowed.length})</div>${rb.disallowed.map(d=>`<div class="dns-val">${esc(d)}</div>`).join('')}</div>`;
+    document.getElementById('robotsBlock').innerHTML=html;
+  } else { document.getElementById('robotsBlock').innerHTML='<span class="chip cgr">robots.txt not found</span>'; }
+  const sm=robots.sitemap||robots.sitemap_index||{};
+  if (sm.found) { document.getElementById('sitemapBlock').innerHTML=`<span class="chip cg">✓ Found (${sm.size} bytes)</span><div style="margin-top:10px;font-size:10px;font-family:var(--mono);color:var(--ink3);white-space:pre-wrap;max-height:100px;overflow-y:auto;background:var(--cream);padding:8px;border-radius:6px;border:1px solid var(--border)">${esc((sm.content||'').substring(0,400))}</div>`; }
+  else { document.getElementById('sitemapBlock').innerHTML='<span class="chip cgr">Sitemap not found</span>'; }
+}
+
+function renderAllHeaders(headers) {
+  if (!headers||!Object.keys(headers).length) { document.getElementById('allHeadersBlock').innerHTML='<span class="chip cgr">No headers available</span>'; return; }
+  document.getElementById('allHeadersBlock').innerHTML=Object.entries(headers).map(([k,v])=>`<div class="kv"><div class="kk mono" style="min-width:200px">${esc(k)}</div><div class="kv_v mono" style="font-size:10px">${esc(String(v).substring(0,200))}</div></div>`).join('');
+}
+
+function renderPageInfo(http) {
+  if (!http) return;
+  const rows=[['Page Title',esc(http.page_title||'N/A')],['Meta Description',esc(http.meta_desc||'N/A')],['Final URL',`<span class="mono" style="font-size:10px">${esc(http.final_url||'N/A')}</span>`],['Content Type',`<span class="mono">${esc(http.content_type||'N/A')}</span>`],['Content Length',http.content_length?`<span class="mono">${http.content_length} bytes</span>`:'N/A'],['Redirects',`<span class="mono">${http.redirect_count||0}</span>`],['Links Found',`<span class="mono">${http.links_count||0}</span>`],['Forms Found',`<span class="mono">${http.forms_count||0}</span>`],['Scripts Found',`<span class="mono">${http.scripts_count||0}</span>`]];
+  document.getElementById('pageInfoBlock').innerHTML=rows.map(([k,v])=>`<div class="kv"><div class="kk">${k}</div><div class="kv_v">${v}</div></div>`).join('');
+}
+
+function renderZones(zones) {
+  const el=document.getElementById('zonesBlock');
+  if (!zones||!zones.length) { el.innerHTML='<span class="chip cg">✓ No critical attack zones detected</span>'; return; }
+  const icons={critical:'🔴',high:'🟠',medium:'🟡',low:'🟢'};
+  el.innerHTML=`<div style="font-size:12px;color:var(--ink4);margin-bottom:12px">${zones.length} attack surface issue${zones.length>1?'s':''} identified</div>`+zones.map(z=>`<div class="zone ${z.severity}"><div class="zone-icon">${icons[z.severity]||'⚠️'}</div><div><div class="zone-title">${esc(z.title)}</div><div class="zone-detail">${esc(z.detail)}</div><div class="zone-fix">↳ Fix: ${esc(z.remediation)}</div></div></div>`).join('');
+}
+
+function renderContentAnalysis(ca) {
+  const el=document.getElementById('contentBlock');
+  if (!ca||ca.error) { el.innerHTML=ca?.error?`<span class="chip cy">⚠ ${esc(ca.error)}</span>`:'<span class="chip cgr">No content analysis data</span>'; return; }
+  const rows=[['🎣 Phishing Keywords',ca.phishing_keywords?.length?`<span class="chip cr">${ca.phishing_keywords.length} found: ${ca.phishing_keywords.slice(0,3).map(k=>`"${esc(k)}"`).join(', ')}</span>`:'<span class="chip cg">✓ None found</span>'],['🔒 Obfuscated JS',ca.obfuscated_js_count>=3?`<span class="chip cr">⚠ ${ca.obfuscated_js_count} patterns</span>`:ca.obfuscated_js_count>0?`<span class="chip cy">${ca.obfuscated_js_count} patterns</span>`:'<span class="chip cg">✓ Clean</span>'],['📦 Hidden iframes',ca.hidden_iframes>0?`<span class="chip cr">⚠ ${ca.hidden_iframes} detected</span>`:'<span class="chip cg">✓ None</span>'],['📂 Open Directory',ca.open_directory?'<span class="chip cr">⚠ EXPOSED</span>':'<span class="chip cg">✓ Protected</span>'],['📋 External Form Action',ca.external_form_action?'<span class="chip cr">⚠ DETECTED — credential risk</span>':'<span class="chip cg">✓ Safe</span>'],['🔄 Meta Refresh Redirect',ca.meta_refresh?'<span class="chip cy">⚠ Present</span>':'<span class="chip cg">✓ None</span>'],['🔑 Password on HTTP',ca.password_on_http?'<span class="chip cr">⚠ CRITICAL — plain text credentials</span>':'<span class="chip cg">✓ Not detected</span>'],['🗂 Large Base64 Blobs',ca.large_b64_blobs>5?`<span class="chip cy">⚠ ${ca.large_b64_blobs} large blobs</span>`:`<span class="chip cgr">${ca.large_b64_blobs}</span>`]];
+  el.innerHTML=rows.map(([k,v])=>`<div class="ca-row"><div class="ca-label">${k}</div><div class="ca-val">${v}</div></div>`).join('');
+}
+
+function renderLocationMap(ip) {
+  const mapEl=document.getElementById('locationMap'); const detEl=document.getElementById('locationDetails');
+  if (!ip||ip.error||!ip.lat||!ip.lon) { mapEl.innerHTML='<div class="map-placeholder">📍 Location unavailable</div>'; return; }
+  const lat=ip.lat,lon=ip.lon;
+  mapEl.innerHTML=`<iframe width="100%" height="220" style="border:none;border-radius:9px" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=${lon-0.5}%2C${lat-0.3}%2C${lon+0.5}%2C${lat+0.3}&layer=mapnik&marker=${lat}%2C${lon}" title="Server Location: ${esc(ip.city||'')}"></iframe>`;
+  const flagMap={US:'🇺🇸',GB:'🇬🇧',DE:'🇩🇪',FR:'🇫🇷',IN:'🇮🇳',CN:'🇨🇳',JP:'🇯🇵',CA:'🇨🇦',AU:'🇦🇺',BR:'🇧🇷',NL:'🇳🇱',RU:'🇷🇺',SG:'🇸🇬',KR:'🇰🇷',IT:'🇮🇹',ES:'🇪🇸',AE:'🇦🇪',ZA:'🇿🇦',MX:'🇲🇽'};
+  const flag=flagMap[ip.countryCode]||'🏳️';
+  detEl.innerHTML=[['Server IP',ip.ip],['Location',`${flag} ${ip.city||'?'}, ${ip.regionName||''}, ${ip.country||''}`],['Coordinates',`${lat}, ${lon}`],['Timezone',ip.timezone||'N/A'],['ISP / Org',ip.org||ip.isp||'N/A'],['ASN',ip.as||'N/A']].map(([k,v])=>`<div class="kv"><div class="kk">${k}</div><div class="kv_v mono" style="font-size:11px">${esc(String(v))}</div></div>`).join('');
+}
+
+function exportJSON() { if (!currentData) { alert('No scan data to export.'); return; } window.location.href=`/api/export/${currentData.scan_id}`; }
+function printReport() { window.print(); }
+
+async function loadHistory() {
+  try {
+    const statsResp=await fetch('/api/stats'); const stats=await statsResp.json();
+    document.getElementById('statTotal').textContent=stats.total_scans||0;
+    document.getElementById('statDomains').textContent=stats.unique_domains||0;
+    document.getElementById('statAvgRisk').textContent=stats.avg_risk_score||0;
+    document.getElementById('statTopRisk').textContent=(stats.risk_distribution||{})['Critical']||0;
+    const histResp=await fetch('/api/history'); const history=await histResp.json();
+    const tbody=document.getElementById('histBody');
+    if (!history.length) { tbody.innerHTML=`<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--ink4)">No scans yet. Go to Domain Scanner to start.</td></tr>`; return; }
+    const rlMap={Critical:'rb-critical',High:'rb-high',Medium:'rb-medium',Low:'rb-low'};
+    tbody.innerHTML=history.map(row=>`<tr onclick="loadHistoryScan('${row.scan_id}')"><td data-label="Domain"><span style="font-family:var(--mono);font-weight:600">${esc(row.domain)}</span></td><td data-label="Scan ID"><span style="font-family:var(--mono);font-size:10px;color:var(--ink4)">${row.scan_id}</span></td><td data-label="Time"><span style="font-family:var(--mono);font-size:11px;color:var(--ink3)">${esc(row.timestamp)}</span></td><td data-label="Risk"><span class="risk-badge-sm ${rlMap[row.risk_level]||'rb-low'}">${row.risk_level}</span></td><td data-label="Score"><span style="font-family:var(--serif);font-weight:700;font-size:16px">${row.risk_score}</span></td><td data-label="Scan Time"><span style="font-family:var(--mono);color:var(--ink4)">${row.scan_time}s</span></td><td data-label="Actions"><div class="hist-actions" onclick="event.stopPropagation()"><button class="btn btn-ghost" style="padding:3px 9px;font-size:11px" onclick="loadHistoryScan('${row.scan_id}')">View</button><a class="btn btn-ghost" style="padding:3px 9px;font-size:11px" href="/api/export/${row.scan_id}">JSON</a><button class="btn btn-danger" style="padding:3px 9px;font-size:11px" onclick="deleteScan('${row.scan_id}')">✕</button></div></td></tr>`).join('');
+  } catch(e) { document.getElementById('histBody').innerHTML=`<tr><td colspan="7" style="color:var(--rust);padding:20px">Error loading history: ${e.message}</td></tr>`; }
+}
+
+async function loadHistoryScan(scanId) {
+  try {
+    const resp=await fetch(`/api/history/${scanId}`); const data=await resp.json();
+    if (data.error) { alert(data.error); return; }
+    currentData=data; document.getElementById('domainInput').value=data.domain;
+    showPage('scan'); renderResults(data);
+    document.getElementById('nav-export').style.display='';
+    document.getElementById('clearBtn').style.display='';
+    document.getElementById('topbar-status').textContent=`Loaded: ${data.domain} (${data.timestamp})`;
+  } catch(e) { alert('Error loading scan: '+e.message); }
+}
+
+async function deleteScan(scanId) { if (!confirm('Delete this scan from history?')) return; await fetch(`/api/history/${scanId}`,{method:'DELETE'}); loadHistory(); }
+async function clearAllHistory() { if (!confirm('Clear ALL scan history? This cannot be undone.')) return; await fetch('/api/history',{method:'DELETE'}); loadHistory(); }
+
+function handleBulkFile(e) { const file=e.target.files[0]; if (!file) return; const reader=new FileReader(); reader.onload=ev=>{ document.getElementById('bulkTextarea').value=ev.target.result; }; reader.readAsText(file); }
+
+const bulkDrop=document.getElementById('bulkDrop');
+if (bulkDrop) {
+  bulkDrop.addEventListener('dragover',e=>{e.preventDefault();bulkDrop.classList.add('drag');});
+  bulkDrop.addEventListener('dragleave',()=>bulkDrop.classList.remove('drag'));
+  bulkDrop.addEventListener('drop',e=>{e.preventDefault();bulkDrop.classList.remove('drag');const file=e.dataTransfer.files[0];if(file){const r=new FileReader();r.onload=ev=>{document.getElementById('bulkTextarea').value=ev.target.result;};r.readAsText(file);}});
+}
+
+async function startBulkScan() {
+  const raw=document.getElementById('bulkTextarea').value.trim();
+  if (!raw) { alert('Please enter at least one domain.'); return; }
+  document.getElementById('bulkProgress').style.display='block';
+  document.getElementById('bulkResults').style.display='none';
+  try {
+    const resp=await fetch('/api/bulk-scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({domains:raw})});
+    const data=await resp.json();
+    document.getElementById('bulkProgress').style.display='none';
+    if (data.error) { alert(data.error); return; }
+    renderBulkResults(data); document.getElementById('bulkResults').style.display='block';
+  } catch(e) { document.getElementById('bulkProgress').style.display='none'; alert('Bulk scan failed: '+e.message); }
+}
+
+function renderBulkResults(data) {
+  const results=data.results||{};const byLevel=data.by_level||{};
+  const rlMap={Critical:'rb-critical',High:'rb-high',Medium:'rb-medium',Low:'rb-low'};
+  let summaryHtml=`<div style="padding:12px 16px;border-bottom:1px solid var(--border);display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="font-size:12px;color:var(--ink4)">${results.length} domains scanned</span>`;
+  ['Critical','High','Medium','Low'].forEach(lv=>{if(byLevel[lv])summaryHtml+=`<span class="risk-badge-sm ${rlMap[lv]}">${lv}: ${byLevel[lv]}</span>`;});
+  summaryHtml+=`<button class="btn btn-ghost" style="padding:3px 10px;font-size:11px;margin-left:auto" onclick="exportBulkCSV()">⬇️ CSV</button></div>`;
+  let tableHtml=`<div class="bulk-result-row bulk-hdr"><span>Domain</span><span>Risk Score</span><span>Level</span><span class="hide-mobile">SSL</span><span class="hide-mobile">SPF</span><span class="hide-mobile">DMARC</span><span>Location</span></div>`;
+  tableHtml+=results.map(r=>{
+    if(r.error) return `<div class="bulk-result-row"><span class="mono">${esc(r.domain)}</span><span style="color:var(--rust);font-size:10px">${esc(r.error)}</span></div>`;
+    const loc=r.city?`${r.city}, ${r.country||''}` :(r.country||'—');
+    return `<div class="bulk-result-row" onclick="quickScan('${esc(r.domain)}')" style="cursor:pointer"><span class="mono" style="font-weight:600">${esc(r.domain)}</span><span style="font-family:var(--serif);font-weight:700;font-size:16px;color:${riskColor(r.risk_level)}">${r.risk_score}</span><span><span class="risk-badge-sm ${rlMap[r.risk_level]||'rb-low'}">${r.risk_level||'—'}</span></span><span class="hide-mobile">${r.ssl_valid?'<span class="chip cg" style="padding:1px 5px">✓</span>':'<span class="chip cr" style="padding:1px 5px">✗</span>'}</span><span class="hide-mobile">${r.spf?'<span class="chip cg" style="padding:1px 5px">✓</span>':'<span class="chip cr" style="padding:1px 5px">✗</span>'}</span><span class="hide-mobile">${r.dmarc?'<span class="chip cg" style="padding:1px 5px">✓</span>':'<span class="chip cr" style="padding:1px 5px">✗</span>'}</span><span style="font-size:11px;color:var(--ink3)">${esc(loc)}</span></div>`;
+  }).join('');
+  document.getElementById('bulkResultsInner').innerHTML=summaryHtml+tableHtml;
+  window._bulkData=results;
+}
+
+function riskColor(level) { return {Critical:'var(--rust)',High:'var(--amber)',Medium:'#92400E',Low:'var(--sage)'}[level]||'var(--ink4)'; }
+
+function exportBulkCSV() {
+  if (!window._bulkData) return;
+  const rows=[['domain','ip','country','ssl_valid','ssl_days','spf','dmarc','age_years','risk_score','risk_level']];
+  window._bulkData.forEach(r=>rows.push([r.domain,r.ip||'',r.country||'',r.ssl_valid,r.ssl_days,r.spf,r.dmarc,r.age_years,r.risk_score,r.risk_level]));
+  const csv=rows.map(r=>r.join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv'}); const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download='tirreno-bulk.csv'; a.click(); URL.revokeObjectURL(url);
+}
+
+function esc(str) { if (str==null) return ''; return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+document.getElementById('emptyState').style.display='block';
+</script>
+</body>
+</html>
